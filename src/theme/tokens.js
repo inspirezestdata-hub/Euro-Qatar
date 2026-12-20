@@ -1,0 +1,45 @@
+export const COLORS = Object.freeze({
+  bg: '#F8FAFC',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F1F5F9',
+  border: '#E2E8F0',
+  borderStrong: '#CBD5E1',
+  textPrimary: '#0F172A',
+  textSecondary: '#334155',
+  textMuted: '#64748B',
+  primary: '#0F172A',
+  onPrimary: '#FFFFFF',
+  accent: '#1D4ED8',
+  accentSoft: '#EFF6FF',
+  amberBg: '#FFFBEB',
+  amberBorder: '#FDE68A',
+  amberText: '#92400E',
+  blueBg: '#EFF6FF',
+  blueBorder: '#BFDBFE',
+  blueText: '#1E40AF',
+  indigoBg: '#EEF2FF',
+  indigoBorder: '#C7D2FE',
+  indigoText: '#3730A3',
+  emeraldBg: '#ECFDF5',
+  emeraldBorder: '#A7F3D0',
+  emeraldText: '#065F46',
+  redBg: '#FEF2F2',
+  redBorder: '#FECACA',
+  redText: '#B91C1C',
+  danger: '#DC2626',
+});
+
+export const SPACING = Object.freeze({
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+});
+
+export const RADIUS = Object.freeze({
+  sm: 8,
+  md: 12,
+  lg: 16,
+  full: 999,
+});

@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedManager() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    function isValidBookingStatus(status) {
+      return status in ['pending_review', 'confirmed', 'assigned', 'completed', 'cancelled'];
+    }
+
+    // Manager accounts: provisioned server-side or via Firebase Console / Admin SDK.
+    // Signed-in users can read their own record to verify portal access, and update only
+    // non-privilege profile fields while preserving role and uid.
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, delete: if false;
+      allow update: if isAuthorizedManager()
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
+    }
+
+    match /employees/{employeeId} {
+      allow read, create, update, delete: if isAuthorizedManager();
+    }
+
+    match /bookings/{bookingId} {
+      allow read, delete: if isAuthorizedManager();
+      allow create, update: if isAuthorizedManager()
+        && isValidBookingStatus(request.resource.data.status);
+    }
+
+    // Original WhatsApp messages are created by Cloud Functions (Admin SDK) and
+    // preserved for verification; managers can review and update status/links only.
+    match /incomingMessages/{messageId} {
+      allow read, update: if isAuthorizedManager();
+      allow create, delete: if false;
+    }
+
+    match /drivers/{driverId} {
+      allow read, create, update, delete: if isAuthorizedManager();
+    }
+
+    match /assignments/{assignmentId} {
+      allow read, create, update, delete: if isAuthorizedManager();
+    }
+
+    match /settings/{settingId} {
+      allow read, create, update: if isAuthorizedManager();
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
